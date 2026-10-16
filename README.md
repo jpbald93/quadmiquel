@@ -1,0 +1,68 @@
+# The complete quadrilateral in Lean 4: Miquel point, Steiner circle, Simson line, Steiner's parallel
+
+For four lines in general position: the four circumcircles pass through an explicit common point M (the Miquel point); the four circumcentres and M are concyclic (Steiner/Miquel circle); the feet of the perpendiculars from M to the four lines are collinear (the Simson line of the quadrilateral); and that line is parallel to the line of the four orthocentres (Steiner), with no extra hypothesis. With bridges to Mathlib.
+
+This repository is one of two Lean 4 developments accompanying the paper *The complete quadrilateral in
+Lean 4: Newton–Gauss, Bodenmiller, the Miquel point, the Steiner circle and the Simson line* (J. Bald,
+2026). The two developments share one file of definitions (`QuadMiquel/Basic.lean`, identical up to its
+namespace). The paper states each theorem in prose with every hypothesis and reports the verification
+summarised below.
+
+**Status:** all statements proved, no `sorry`. `gate.sh` checks **62** named declarations.
+
+## Main statements
+
+| Lean name | File:line | Statement |
+|---|---|---|
+| `QuadMiquel.miquel` | `QuadMiquel/Miquel.lean:162` | the four circumcircles pass through M |
+| `QuadMiquel.miquelPt_unique` | `QuadMiquel/Bridge.lean:496` | M is the only point on the circumcircles of T₄, T₃, T₁ |
+| `QuadMiquel.steiner_circle` | `QuadMiquel/Miquel.lean:200` | the four circumcentres and M are cospherical |
+| `QuadMiquel.simson` | `QuadMiquel/Simson.lean:155` | the four feet from M are collinear |
+| `QuadMiquel.steiner_parallel_line` | `QuadMiquel/Parallel.lean:241` | Simson line ∥ affine span of the four orthocentres (Mathlib `AffineSubspace.Parallel`), general position only |
+| `QuadMiquel.ortho34_eq_iff` | `QuadMiquel/Bridge.lean:577` | H₃ = H₄ ⇔ L₁ ⟂ L₂ |
+| `QuadMiquel.circ_eq_circumcenter` | `QuadMiquel/Bridge.lean:94` | local circumcentre = Mathlib `circumcenter` |
+| `QuadMiquel.foot_eq_orthogonalProjection` | `QuadMiquel/Bridge.lean:129` | local foot = Mathlib orthogonal projection |
+
+Every theorem assumes only that the four lines are in general position (`GenPos`: nonzero directions,
+no two parallel, no three concurrent). Read the Lean statement for the exact form.
+
+## Verification
+
+`./gate.sh` builds the library and runs `#print axioms` on the 62 declarations in its `REQUIRED`
+list. It fails if a source file contains `sorry`, `admit`, `native_decide`, `axiom`, `#eval`, `run_cmd`,
+`set_option`, a macro or syntax extension; if the build fails; or if any listed declaration depends on
+anything other than `propext`, `Classical.choice` and `Quot.sound`.
+
+Expected output: `PASS (62 declarations, standard axioms only)`. Checked on x86-64 Linux and arm64
+macOS at the pinned Mathlib revision.
+
+`bash tests/tamper.sh` plants defects in scratch copies (ax2line, evalfake, falsehyp, macro, sorry, wrap) and checks that the gate
+rejects each one.
+
+The paper also reports a statement-level battery (conclusion mutations, contradiction probe,
+satisfiability witnesses, hypothesis ablation, unused-variable linter), a blind re-formalisation of
+the statements from the paper's prose with a Lean equivalence check, an independent numerical re-check,
+and a prior-art search. Those results, and their limits, are in the paper's Verification section.
+
+## Build
+
+```sh
+curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh   # if Lean is not installed
+lake exe cache get
+lake build
+./gate.sh
+bash tests/tamper.sh
+```
+
+Toolchain: Lean `v4.33.1`, Mathlib (revision pinned in `lake-manifest.json`). `gate.sh` never fetches:
+run `lake exe cache get` first.
+
+## Note on how this was produced
+
+The formal proofs and documentation were developed with the help of large-language-model AI
+assistants. The author directed the work, reviewed the statements, and is responsible for the result.
+The Lean kernel checks every proof.
+
+## License
+
+Code: Apache License 2.0 (see `LICENSE`). Documentation: CC BY 4.0.
