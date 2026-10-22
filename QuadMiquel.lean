@@ -5,3 +5,5 @@ import QuadMiquel.Miquel
 import QuadMiquel.Simson
 import QuadMiquel.Bridge
 import QuadMiquel.Parallel
+import QuadMiquel.L14Miquel
+import QuadMiquel.L15Classical
