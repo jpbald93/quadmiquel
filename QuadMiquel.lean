@@ -7,3 +7,5 @@ import QuadMiquel.Bridge
 import QuadMiquel.Parallel
 import QuadMiquel.L14Miquel
 import QuadMiquel.L15Classical
+import QuadMiquel.Steiner16Algebra
+import QuadMiquel.Steiner16
