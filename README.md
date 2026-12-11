@@ -8,7 +8,7 @@ Lean 4: Newton–Gauss, Bodenmiller, the Miquel point, the Steiner circle and th
 namespace). The paper states each theorem in prose with every hypothesis and reports the verification
 summarised below.
 
-**Status:** all statements proved, no `sorry`. `gate.sh` checks **104** named declarations.
+**Status:** all statements proved, no `sorry`. `gate.sh` checks **112** named declarations (104 original + 8 Steiner 16-center theorems).
 
 ## Main statements
 
@@ -26,18 +26,33 @@ summarised below.
 Every theorem assumes only that the four lines are in general position (`GenPos`: nonzero directions,
 no two parallel, no three concurrent). Read the Lean statement for the exact form.
 
+## Extension: Steiner's 16-center theorem
+
+`QuadMiquel/Steiner16Algebra.lean` and `QuadMiquel/Steiner16.lean` formalize Steiner's 16-center theorem for the 16 tritangent centers (4 incenters and 12 excenters) of the four triangles of a complete quadrilateral (`UnitQuad`):
+
+| Lean name | File | Statement |
+|---|---|---|
+| `QuadMiquel.tritangentCenter_equidist` | `QuadMiquel/Steiner16.lean` | Each tritangent center has equal signed distance `s k * r` to the 3 sidelines of its triangle |
+| `QuadMiquel.tritangentCenter_mem_steiner16Circle` | `QuadMiquel/Steiner16.lean` | Every tritangent center lies on its corresponding Steiner 16-point circle |
+| `QuadMiquel.steiner16_cospherical` | `QuadMiquel/Steiner16.lean` | The 4 tritangent centers for each sign tuple are cospherical (8 four-point circles) |
+| `QuadMiquel.tritangentCenter_on_two_families` | `QuadMiquel/Steiner16.lean` | Each tritangent center lies on one circle from family A (`∏ s = 1`) and one from family B (`∏ s = -1`) |
+| `QuadMiquel.steiner16_orthogonal` | `QuadMiquel/Steiner16.lean` | Every circle in family A is orthogonal to every circle in family B |
+| `QuadMiquel.steiner16_axes_perp` | `QuadMiquel/Steiner16.lean` | Center-to-center vectors in family A and family B are perpendicular |
+| `QuadMiquel.steiner16_familyA_collinear` | `QuadMiquel/Steiner16.lean` | Centers of family A are collinear (radical axis of family B) |
+| `QuadMiquel.steiner16_familyB_collinear` | `QuadMiquel/Steiner16.lean` | Centers of family B are collinear (radical axis of family A) |
+
 ## Layers 14 and 15
 
 `QuadMiquel/L14Miquel.lean` (Layer 14) restates the main theorems using only Mathlib definitions, without this repository's own definitions, proves the restatements from the library, and gives explicit configurations showing that the hypotheses can be satisfied (33 declarations). `QuadMiquel/L15Classical.lean` (Layer 15, namespace `QuadMiquel.Classical`) reproduces verbatim classical definitions and statements of E5–E8 (Miquel point, Steiner circle, Simson line, Steiner parallel) that another AI model wrote from textbook statements without seeing this code; its `cov_*` theorems prove each of them from this development (9 declarations, including the two construction obligations). None of the writer's statements turned out to be false. `cov_E7_b` is a new proof that the feet of the perpendiculars from an arbitrary point are not all equal; `cov_E8_a` uses Mathlib's `AffineSubspace.Parallel`, which allows the two lines to coincide. All of these declarations are in the gate's `REQUIRED` list.
 
 ## Verification
 
-`./gate.sh` builds the library and runs `#print axioms` on the 104 declarations in its `REQUIRED`
+`./gate.sh` builds the library and runs `#print axioms` on the 112 declarations in its `REQUIRED`
 list. It fails if a source file contains `sorry`, `admit`, `native_decide`, `axiom`, `#eval`, `run_cmd`,
 `set_option`, a macro or syntax extension; if the build fails; or if any listed declaration depends on
 anything other than `propext`, `Classical.choice` and `Quot.sound`.
 
-Expected output: `PASS (104 declarations, standard axioms only)`. Checked on x86-64 Linux and arm64
+Expected output: `PASS (112 declarations, standard axioms only)`. Checked on x86-64 Linux and arm64
 macOS at the pinned Mathlib revision.
 
 `bash tests/tamper.sh` plants defects in scratch copies (ax2line, evalfake, falsehyp, macro, sorry, wrap) and checks that the gate
